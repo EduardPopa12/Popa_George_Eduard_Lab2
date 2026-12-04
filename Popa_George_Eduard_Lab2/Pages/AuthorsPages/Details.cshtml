@@ -1,0 +1,37 @@
+@page
+@model Popa_George_Eduard_Lab2.Pages.AuthorsPages.DetailsModel
+
+@{
+    ViewData["Title"] = "Author Details";
+}
+
+<h1>Author Details</h1>
+
+<div>
+    <h4>Authors</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Authors.FirstName)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Authors.FirstName)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Authors.LastName)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Authors.LastName)</dd>
+    </dl>
+    <h5>Books</h5>
+    @if (Model.Authors.Books is { Count: > 0 })
+    {
+        <ul>
+        @foreach (var book in Model.Authors.Books)
+        {
+            <li>@book.Title</li>
+        }
+        </ul>
+    }
+    else
+    {
+        <p>No books are associated with this author.</p>
+    }
+</div>
+<div>
+    <a asp-page="./Edit" asp-route-id="@Model.Authors.ID">Edit</a> |
+    <a asp-page="./Index">Back to List</a>
+</div>
