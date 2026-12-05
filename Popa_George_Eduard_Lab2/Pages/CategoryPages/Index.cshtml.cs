@@ -14,9 +14,26 @@ public class IndexModel : PageModel
     }
 
     public IList<Category> Category { get; set; } = default!;
+    public BookData BookD { get; set; } = new();
+    public int CategoryID { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id)
     {
-        Category = await _context.Category.ToListAsync();
+        BookD.Categories = await _context.Category
+            .Include(category => category.BookCategories!)
+                .ThenInclude(bookCategory => bookCategory.Book)
+                    .ThenInclude(book => book.Authors)
+            .ToListAsync();
+        Category = BookD.Categories.ToList();
+
+        if (id != null)
+        {
+            CategoryID = id.Value;
+            Category category = BookD.Categories
+                .Where(category => category.ID == id.Value)
+                .Single();
+            BookD.Books = category.BookCategories!
+                .Select(bookCategory => bookCategory.Book);
+        }
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Popa_George_Eduard_Lab2.Models;
+using Popa_George_Eduard_Lab2.ViewModels;
 
 namespace Popa_George_Eduard_Lab2.Pages.PublisherPages;
 
@@ -15,9 +16,24 @@ public class IndexModel : PageModel
     }
 
     public IList<Publisher> Publisher { get; set; } = default!;
+    public PublisherIndexData PublisherData { get; set; } = new();
+    public int PublisherID { get; set; }
+    public int BookID { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id, int? bookID)
     {
-        Publisher = await _context.Publisher.ToListAsync();
+        PublisherData = new PublisherIndexData();
+        PublisherData.Publishers = await _context.Publisher
+            .Include(publisher => publisher.Books!)
+                .ThenInclude(book => book.Authors)
+            .OrderBy(publisher => publisher.PublisherName)
+            .ToListAsync();
+        if (id != null)
+        {
+            PublisherID = id.Value;
+            Publisher publisher = PublisherData.Publishers
+            .Where(i => i.ID == id.Value).Single();
+            PublisherData.Books = publisher.Books;
+        }
     }
 }
