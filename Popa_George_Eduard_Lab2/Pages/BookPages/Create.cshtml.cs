@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Popa_George_Eduard_Lab2.Models;
 
 namespace Popa_George_Eduard_Lab2.Pages.BookPages;
 
-public class CreateModel : PageModel
+public class CreateModel : BookCategoriesPageModel
 {
     private readonly Popa_George_Eduard_Lab2Context _context;
 
@@ -15,23 +14,35 @@ public class CreateModel : PageModel
         _context = context;
     }
 
+    [BindProperty]
+    public Book Book { get; set; } = default!;
+
     public async Task<IActionResult> OnGetAsync()
     {
+        Book = new Book
+        {
+            BookCategories = new List<BookCategory>()
+        };
+        PopulateAssignedCategoryData(_context, Book);
         await LoadSelectListsAsync();
         return Page();
     }
 
-    [BindProperty]
-    public Book Book { get; set; } = default!;
-
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(string[] selectedCategories)
     {
         if (!ModelState.IsValid)
         {
+            Book.BookCategories = selectedCategories?
+                .Select(category => new BookCategory { CategoryID = int.Parse(category) })
+                .ToList() ?? new List<BookCategory>();
+            PopulateAssignedCategoryData(_context, Book);
             await LoadSelectListsAsync(Book.PublisherID, Book.AuthorsID);
             return Page();
         }
+
+        Book.BookCategories = selectedCategories?
+            .Select(category => new BookCategory { CategoryID = int.Parse(category) })
+            .ToList() ?? new List<BookCategory>();
 
         _context.Book.Add(Book);
         await _context.SaveChangesAsync();

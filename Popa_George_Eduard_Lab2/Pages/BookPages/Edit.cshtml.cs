@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Popa_George_Eduard_Lab2.Models;
 
 namespace Popa_George_Eduard_Lab2.Pages.BookPages;
 
-public class EditModel : PageModel
+public class EditModel : BookCategoriesPageModel
 {
     private readonly Popa_George_Eduard_Lab2Context _context;
 
@@ -25,50 +24,60 @@ public class EditModel : PageModel
             return NotFound();
         }
 
-        var book = await _context.Book.FirstOrDefaultAsync(m => m.ID == id);
-        if (book is null)
+        Book = await _context.Book
+            .Include(book => book.Publisher)
+            .Include(book => book.Authors)
+            .Include(book => book.BookCategories)
+                .ThenInclude(bookCategory => bookCategory.Category)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(book => book.ID == id);
+        if (Book is null)
         {
             return NotFound();
         }
-        Book = book;
+
+        PopulateAssignedCategoryData(_context, Book);
         await LoadSelectListsAsync(Book.PublisherID, Book.AuthorsID);
         return Page();
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(int? id, string[] selectedCategories)
     {
-        if (!ModelState.IsValid)
+        if (id is null)
         {
-            await LoadSelectListsAsync(Book.PublisherID, Book.AuthorsID);
-            return Page();
+            return NotFound();
         }
 
-        _context.Attach(Book).State = EntityState.Modified;
-
-        try
+        var bookToUpdate = await _context.Book
+            .Include(book => book.Publisher)
+            .Include(book => book.Authors)
+            .Include(book => book.BookCategories)
+                .ThenInclude(bookCategory => bookCategory.Category)
+            .FirstOrDefaultAsync(book => book.ID == id);
+        if (bookToUpdate is null)
         {
+            return NotFound();
+        }
+
+        if (await TryUpdateModelAsync<Book>(
+            bookToUpdate,
+            "Book",
+            book => book.Title,
+            book => book.AuthorsID,
+            book => book.Price,
+            book => book.PublishingDate,
+            book => book.PublisherID))
+        {
+            UpdateBookCategories(_context, selectedCategories, bookToUpdate);
             await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!BookExists(Book.ID))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            return RedirectToPage("./Index");
         }
 
-        return RedirectToPage("./Index");
-    }
-
-    private bool BookExists(int id)
-    {
-        return _context.Book.Any(e => e.ID == id);
+        UpdateBookCategories(_context, selectedCategories, bookToUpdate);
+        Book = bookToUpdate;
+        PopulateAssignedCategoryData(_context, bookToUpdate);
+        await LoadSelectListsAsync(Book.PublisherID, Book.AuthorsID);
+        return Page();
     }
 
     private async Task LoadSelectListsAsync(int? selectedPublisherID = null, int? selectedAuthorsID = null)

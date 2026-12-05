@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Folder Include="Pages\PublisherPages\" />
+    <Content Remove="Pages\Index.cshtml" />
   </ItemGroup>
 
 </Project>

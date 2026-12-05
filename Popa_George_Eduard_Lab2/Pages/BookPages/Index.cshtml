@@ -1,8 +1,8 @@
-@page
+@page "/"
 @model Popa_George_Eduard_Lab2.Pages.BookPages.IndexModel
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Books";
 }
 
 <h1>Index</h1>
@@ -10,15 +10,6 @@
 <p>
     <a asp-page="Create">Create New</a>
 </p>
-<form method="get">
-    <div class="form-group">
-        <label for="SelectedAuthorsID" class="control-label">Author</label>
-        <select id="SelectedAuthorsID" asp-for="SelectedAuthorsID" asp-items="Model.AuthorsList" class="form-control">
-            <option value="">All authors</option>
-        </select>
-        <input type="submit" value="Filter" class="btn btn-primary" />
-    </div>
-</form>
 <table class="table">
     <thead>
         <tr>
@@ -33,31 +24,45 @@
                 @Html.DisplayNameFor(model => model.Book[0].PublishingDate)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Publisher.PublisherName)
+                @Html.DisplayNameFor(model => model.Book[0].Publisher)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Book[0].BookCategories)
             </th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Book) {
-        <tr>
+@foreach (var item in Model.BookD.Books) {
+        string selectedRow = "";
+        if (item.ID == Model.BookID)
+        {
+            selectedRow = "table-success";
+        }
+        <tr class="@selectedRow">
             <td>
-                @Html.DisplayFor(model => item.Title)
+                @Html.DisplayFor(modelItem => item.Title)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Authors!.FirstName)
                 @Html.DisplayFor(modelItem => item.Authors!.LastName)
             </td>
             <td>
-                @Html.DisplayFor(model => item.Price)
+                @Html.DisplayFor(modelItem => item.Price)
             </td>
-             <td>
+            <td>
                 @Html.DisplayFor(modelItem => item.PublishingDate)
-             </td>
-             <td>
-                @Html.DisplayFor(modelItem => item.Publisher.PublisherName)
-             </td>
-             <td>
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Publisher!.PublisherName)
+            </td>
+            <td>
+                @foreach (var bookCategory in item.BookCategories!)
+                {
+                    @bookCategory.Category.CategoryName <br />
+                }
+            </td>
+            <td>
                 <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
                 <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
                 <a asp-page="./Delete" asp-route-id="@item.ID">Delete</a>

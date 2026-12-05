@@ -16,16 +16,36 @@ public class IndexModel : PageModel
     }
 
     public IList<Book> Book { get; set; } = default!;
+    public BookData BookD { get; set; } = new();
+    public int BookID { get; set; }
+    public int CategoryID { get; set; }
 
-    [BindProperty(SupportsGet = true)]
-    public int? SelectedAuthorsID { get; set; }
-
-    public SelectList AuthorsList { get; set; } = default!;
-
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id, int? categoryID)
     {
-        Book = await _context.Book
-        .Include(b => b.Publisher)
-        .ToListAsync();
+        BookD = new BookData();
+        BookD.Books = await _context.Book
+            .Include(book => book.Authors)
+            .Include(book => book.Publisher)
+            .Include(book => book.BookCategories)
+                .ThenInclude(bookCategory => bookCategory.Category)
+            .AsNoTracking()
+            .OrderBy(book => book.Title)
+            .ToListAsync();
+        Book = BookD.Books.ToList();
+
+        if (id != null)
+        {
+            BookID = id.Value;
+            var book = BookD.Books
+                .Where(item => item.ID == id.Value)
+                .Single();
+            BookD.Categories = book.BookCategories!
+                .Select(bookCategory => bookCategory.Category);
+        }
+
+        if (categoryID != null)
+        {
+            CategoryID = categoryID.Value;
+        }
     }
 }

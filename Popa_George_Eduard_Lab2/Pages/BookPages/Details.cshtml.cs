@@ -22,7 +22,11 @@ public class DetailsModel : PageModel
             return NotFound();
         }
 
-        var book = await _context.Book.Include(book => book.Authors).FirstOrDefaultAsync(m => m.ID == id);
+        var book = await _context.Book
+            .Include(book => book.Authors)
+            .Include(book => book.BookCategories!)
+                .ThenInclude(bookCategory => bookCategory.Category)
+            .FirstOrDefaultAsync(m => m.ID == id);
         if (book is null)
         {
             return NotFound();

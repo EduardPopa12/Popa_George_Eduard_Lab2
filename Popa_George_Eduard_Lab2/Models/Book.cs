@@ -17,5 +17,6 @@ namespace Popa_George_Eduard_Lab2.Models
         public Publisher? Publisher { get; set; }
         public int AuthorsID { get; set; }
         public Authors? Authors { get; set; }
+        public ICollection<BookCategory>? BookCategories { get; set; }
     } //navigation property
 }
